@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1.0,viewport-fit=cover"
+  /><title>Olivia 兔兔 · 纽约圣诞夜</title>
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta name="theme-color" content="#0b162b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="description" content="给 Olivia 兔兔的纽约圣诞夜。从 Fort Lee 到洛克菲勒中心，一路有雪，树下有礼物。" />
+  <meta property="og:title" content="A Bunny Christmas · 给 Olivia 兔兔" />
+  <meta property="og:description" content="纽约下雪啦。我们出发吧。" />
+  <meta property="og:image" content="https://bobaoxu2001.github.io/olivia-bunny-christmas/cover.jpg" />
+  <script>
+    if (window.WebGL2RenderingContext && !new URLSearchParams(location.search).has('film')) {
+      const preload=document.createElement('link')
+      preload.rel='preload'
+      preload.as='script'
+      preload.href='snow-TVZTLLKB.js'
+      preload.fetchPriority='high'
+      document.head.append(preload)
+    }
+  </script>
+  <link rel="icon"  type="image/svg+xml" href="snow.svg" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #101d34;
+      color: #fff5df;
+      font-family: 'Songti SC', STSong, serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    canvas,
+    main,
+    #loading {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    main {
+      pointer-events: none;
+      box-shadow: inset 0 0 14vw #0003;
+    }
+    button {
+      cursor: pointer;
+      pointer-events: auto;
+      font: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      transition:
+        background 0.3s,
+        transform 0.3s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    button:focus-visible {
+      outline: 2px solid #fffbe3;
+      outline-offset: 3px;
+    }
+    .cover {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-left: 8vw;
+      background: linear-gradient(
+        90deg,
+        #060d21dd,
+        rgba(12, 17, 38, 0.59) 31%,
+        transparent 65%
+      );
+      transition: opacity 0.74s;
+    }
+    [data-mode='cover'] .hud {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .cover > div {
+      text-align: center;
+    }
+    h1 {
+      margin: 2.6vh 0 1.4vh;
+      font:
+        italic clamp(65px, 7.55vw, 142px)/0.94 'Baskerville',
+        'Times New Roman',
+        serif;
+      letter-spacing: -0.044em;
+      text-shadow: 0 2px 32px #f7d29747;
+    }
+    h1 span {
+      display: block;
+      font-size: 0.81em;
+      letter-spacing: -0.021em;
+    }
+    .overline {
+      font: small-caps 12px Georgia;
+      letter-spacing: 0.35em;
+      color: #ffe0a2;
+    }
+    h2 {
+      font-size: clamp(15px, 1.5vw, 26px);
+      letter-spacing: 0.35em;
+      font-weight: 400;
+      margin: 3.3vh 0 6.1vh;
+    }
+    .gold {
+      background: #ffe8b7;
+      color: #4c2821;
+      letter-spacing: 0.15em;
+      border-radius: 60px;
+      box-shadow: 0 6px 28px #0004;
+      padding: 15px 30px;
+      font:
+        600 16px 'Songti SC',
+        serif;
+    }
+    .gold:hover {
+      background: #fff3d9;
+    }
+    .gold span {
+      margin-left: 17px;
+    }
+    .hud {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        #070d22aa,
+        transparent 23%,
+        transparent 70%,
+        #050c1eca
+      );
+      transition: opacity 0.55s;
+    }
+    #top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 4vw;
+      gap: 10px;
+    }
+    #top > div {
+      display: flex;
+      gap: 7px;
+    }
+    .glass,
+    #route {
+      backdrop-filter: blur(15px);
+      background: #0f1c308a;
+      border: 1px solid #ffe9ca4f;
+      border-radius: 50px;
+    }
+    .glass {
+      font: 14px system-ui;
+      padding: 10px 17px;
+    }
+    #pause,
+    #again {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font: 20px Georgia;
+    }
+    #skip {
+      display: none;
+    }
+    [data-mode='tour'] #skip,
+    [data-mode='paused'] #skip {
+      display: block;
+    }
+    .foot {
+      position: absolute;
+      bottom: max(25px, 5vh);
+      width: 100%;
+      text-align: center;
+      text-shadow: 0 2px 12px #0b1224;
+    }
+    #location {
+      font: italic clamp(26px, 3.4vw, 54px) Georgia;
+      letter-spacing: -0.025em;
+    }
+    #line {
+      margin: 8px 0 20px;
+      letter-spacing: 0.149em;
+      font-size: clamp(14px, 1.23vw, 22px);
+    }
+    #route {
+      display: inline-flex;
+      padding: 5px;
+      gap: 2px;
+    }
+    #route button {
+      font-size: 14px;
+      border-radius: 40px;
+      padding: 10px 22px;
+      text-shadow: 0 1px 5px #021023;
+    }
+    #route button.on {
+      background: #ffe5ad;
+      color: #4d2821;
+      text-shadow: none;
+    }
+    #route button:hover:not(.on) {
+      background: #ffffff21;
+    }
+    #progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: #fbd188;
+    }
+    [data-mode='free'] #progress {
+      display: none;
+    }
+    #letter {
+      margin: 0 auto 16px;
+      display: none;
+      font-size: 14px;
+      padding: 11px 23px;
+    }
+    [data-mode='free'] #letter {
+      display: block;
+    }
+    #postcard {
+      width: min(420px, 90vw);
+      color: #653933;
+      border: 0;
+      padding: 42px 33px 28px;
+      background: #fff3dc;
+      outline: 1px solid #bd974a;
+      outline-offset: -10px;
+      text-align: center;
+      box-shadow: 0 15px 55px #040e24a1;
+    }
+    #postcard::backdrop {
+      background: #04112597;
+      backdrop-filter: blur(8px);
+    }
+    #postcard p {
+      font-size: 17px;
+      line-height: 2;
+      white-space: pre-line;
+      text-align: left;
+    }
+    #close {
+      position: absolute;
+      right: 14px;
+      top: 13px;
+      font: 25px Georgia;
+    }
+    #loading {
+      display: grid;
+      place-content: center;
+      text-align: center;
+      background: #101d34;
+      letter-spacing: 0.3em;
+    }
+    #loading[hidden] {
+      display: none;
+    }
+    @media (max-aspect-ratio: 1/1) {
+      .cover {
+        align-items: start;
+        padding: 9vh 0 0;
+        justify-content: center;
+        background: linear-gradient(#051227cc, transparent 56%, #05122766);
+      }
+      h1 {
+        font-size: clamp(45px, 14vw, 76px);
+        line-height: 1;
+        margin: 12px 0;
+      }
+      h1 span {
+        display: inline;
+      }
+      h1 span:after {
+        content: ' ';
+      }
+      h2 {
+        margin: 1.6vh 0;
+      }
+      .overline {
+        font-size: 10px;
+      }
+      #start {
+        position: absolute;
+        bottom: 11vh;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      #route button {
+        font-size: 13px;
+        padding: 9px min(3vw, 18px);
+      }
+      #top {
+        padding: 16px 12px;
+      }
+      #top .overline {
+        letter-spacing: 0.13em;
+      }
+      .glass {
+        font-size: 12px;
+        padding: 7px 12px;
+      }
+    }
+    @media (max-height: 550px) {
+      h1 {
+        font-size: 10vh;
+      }
+      #top {
+        padding: 10px 15px;
+      }
+      .foot {
+        bottom: 9px;
+      }
+      #line {
+        margin: 4px 0 8px;
+      }
+      #location {
+        font-size: 20px;
+      }
+      #route button {
+        padding: 6px 12px;
+      }
+      #letter {
+        position: absolute;
+        right: 14px;
+        bottom: 0;
+      }
+    }
+    [data-mode='tour'] #route {
+      display: none;
+    }
+    [data-mode='tour'] .foot {
+      bottom: 4.9vh;
+    }
+    [data-mode='tour'] #line {
+      margin-bottom: 0;
+    }
+    [data-mode='tour'] #location {
+      font-size: clamp(22px, 2.4vw, 39px);
+    }
+    [data-mode='tour'] .hud {
+      background: linear-gradient(
+        #080f2282,
+        transparent 18%,
+        transparent 72%,
+        #091326ba
+      );
+    }
+    [data-mode='free'] #location,
+    [data-mode='free'] #line {
+      display: none;
+    }
+    [data-mode='free'] #letter {
+      margin: 0;
+    }
+    [data-mode='free'] .foot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    [data-mode='free'] #top .overline {
+      display: none;
+    }
+    #tips {
+      display: none;
+      font: 14px system-ui;
+      color: #fff1d9;
+    }
+    [data-mode='free'] #tips {
+      display: inline;
+    }
+    @media (max-width: 570px) {
+      #tips {
+        max-width: 58vw;
+        line-height: 1.7;
+        font-size: 12px;
+      }
+      #top .overline {
+        font-size: 9px;
+      }
+      #route button {
+        padding: 10px 2.7vw;
+      }
+    }
+    @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 1.45/1) {
+      .cover {
+        padding-left: 5vw;
+      }
+      h1 {
+        font-size: 7.7vw;
+      }
+      h2 {
+        font-size: 1.8vw;
+      }
+    }
+    @keyframes warm {
+      0% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+    .starting main:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse, #fff3bc, #c58647);
+      animation: warm 1.23s ease-out forwards;
+    }
+    #wish {
+      position: absolute;
+      top: 17%;
+      left: 50%;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      transition:
+        opacity 0.35s,
+        transform 0.35s;
+      background: #121e38c9;
+      border: 1px solid #f2ce9459;
+      padding: 12px 22px;
+      white-space: nowrap;
+      border-radius: 28px;
+      font-size: min(4vw, 18px);
+    }
+    #wish.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    [data-mode='paused'] #line,
+    [data-mode='paused'] #location {
+      display: none;
+    }
+    #postcard {
+      max-height: 90svh;
+      overflow: auto;
+    }
+    @media (max-height: 550px) {
+      [data-mode='free'] #letter {
+        position: relative;
+        right: auto;
+      }
+    }
+    @media (max-width: 350px) {
+      #route button {
+        font-size: 12px;
+        padding: 10px 7px;
+      }
+    }
+  
+    .cover{background:linear-gradient(90deg,#040e22df,rgba(12,16,34,.63) 27%,transparent 65%)}
+    .cover .gold{background:linear-gradient(145deg,#b32737,#821126);color:#ffefcc;border:1px solid #f3c283;outline:1px solid #f1c6828a;outline-offset:-5px;padding:16px 36px;letter-spacing:2px;box-shadow:0 8px 40px #15071669}
+    .cover .gold:hover{background:#b82a42}
+    .starting main:after{animation-duration:.54s;background:radial-gradient(#fff1ca,#e8a56666)}
+    h1{letter-spacing:-.036em}
+    @media(max-aspect-ratio:1/1){.cover{background:linear-gradient(#051227d1,transparent 52%,#05122766)}.cover .gold{bottom:9vh}h1{font-size:clamp(34px,13.4vw,76px)}}
+    @media(min-width:571px){[data-mode=tour] .foot{text-align:left;padding-left:4vw;max-width:68vw}}
+
+    [data-mode="free"] .foot{bottom:3.3vh}
+    #unwrap,#giftAgain,.present #location,.present #line{display:none}
+    .unwrap #unwrap{display:inline-block}
+    [data-mode=paused].unwrap #route{display:none}
+    #giftAgain{margin:0 auto;padding:8px 18px;font-size:14px}
+    [data-mode=free]:has(#route button:last-child.on) #giftAgain{display:inline-block}
+    .actions{display:flex;align-items:center;gap:12px}
+    @media(max-width:570px){#route button{padding:10px 2.1vw;font-size:12px} #route{white-space:nowrap}}
+    @media(min-width:900px), (min-width:640px) and (max-height:550px) {
+      [data-mode=free] .foot {
+        flex-direction:row;
+        justify-content:center;
+        bottom:max(1.7vh,env(safe-area-inset-bottom));
+      }
+      [data-mode=free] .actions {display:contents}
+      [data-mode=free] #route {order:1}
+      [data-mode=free] #route button {padding-block:7px}
+      [data-mode=free] #giftAgain {order:2;margin:0}
+    }
+    @media(min-width:640px) and (max-width:760px) and (max-height:550px) {
+      [data-mode=free] #route button {padding-inline:8px;font-size:12px}
+      [data-mode=free] #letter, [data-mode=free] #giftAgain {padding:9px 12px;font-size:12px}
+    }
+    .cover h2{letter-spacing:.175em}
+    #postcard{width:min(462px,92vw);padding:34px clamp(24px,4vw,42px) 26px;border-radius:5px}
+    #postcard p{line-height:1.85;font-size:clamp(15px,3vw,17px)}
+    @media(max-aspect-ratio:1/1){.cover h2{font-size:clamp(14px,3.86vw,19px);letter-spacing:.12em}}
+    /* Web edition */
+    :root {
+  --safeT: max(16px, env(safe-area-inset-top));
+  --safeL: max(3vw, env(safe-area-inset-left));
+  --mini: 312px;
+}
+[hidden] {display:none!important}
+body {height:100dvh; min-height:0}
+#loading {background:#0b172a url('cover.jpg') center 50%/cover no-repeat}
+#film {position:fixed; inset:0; width:100%; height:100%; object-fit:contain; background:#060e1b}
+[data-mode='film'] #film {top:calc(var(--safeT) + 90px);height:calc(100% - var(--safeT) - 90px)}
+main:has(+ #postcard[open]) {pointer-events:none}
+[data-mode=film] main {box-shadow:none}
+[data-mode=film] .hud, body:not([data-mode=film]) #movieButtons,
+body:not([data-mode=cover]) :is(.intro,#start,#airportOpen,#watch,#explain,.tracklinks),
+[data-mode=cover] #toggle, .no-music #music {display:none}
+body:not([data-mode=cover]) .cover {background:none}
+.cover {padding-left:clamp(26px,6vw,115px)}
+.opening {width:clamp(304px,34vw,625px)}
+.cover h1 {font-size:clamp(57px,min(7.65vw,14vh),144px)}
+.cover h2 {margin:clamp(10px,2.3vh,29px) 0 clamp(14px,3.8vh,45px)}
+.departure {display:flex; flex-direction:column; align-items:center}
+#music {width:min(100%,345px); position:relative; pointer-events:auto; z-index:5}
+#deck {background:#192332cc; border-radius:12px; box-shadow:0 6px 26px #02071845,0 0 0 1px #ffe5b334; min-width:280px}
+#deck iframe {display:block; border:0}
+.tracklinks {margin:4px 4px 0; color:#fff0d7; text-shadow:0 1px 5px #02071f; display:flex; justify-content:space-between; align-items:center; font:12px/1.4 system-ui,sans-serif}
+.tracklinks :is(a,button) {font:inherit; display:block; color:inherit; text-decoration:none; padding:5px 2px}
+.tracklinks :is(a,button):hover {text-decoration:underline}
+.cover #start {position:static; white-space:nowrap; margin-top:clamp(12px,2.1vh,26px); transform:none}
+#start #label {margin:0}
+#start:disabled {cursor:wait;opacity:.88}
+#start:disabled #arrow {display:none}
+#explain {font:12px system-ui; margin:8px 0 0}
+#watch {position:fixed; right:var(--safeL); top:var(--safeT); padding:9px 16px; border-radius:28px; background:#08152977; backdrop-filter:blur(16px); border:1px solid #ffe4b452; font:12px system-ui; letter-spacing:1px}
+#watch::before {content:'▷'; margin-right:7px}
+#top {justify-content:flex-end; padding:var(--safeT) var(--safeL) 0}
+#top .overline {display:none}
+#tips {font-size:12px; max-width:calc(100vw - 600px)}
+#movieButtons {position:fixed; top:var(--safeT); right:var(--safeL); display:flex; gap:6px}
+#terms {position:relative; width:min(450px,92vw); padding:24px 28px; border:1px solid #d6b476; border-radius:14px; color:#fff2d3; background:#101c30; font:14px/1.65 system-ui; max-height:85dvh; overflow:auto}
+#terms a {color:#fdd695}
+#terms::backdrop {background:#050e21a6; backdrop-filter:blur(9px)}
+#terms .dismiss {position:absolute; top:8px;right:8px; padding:6px 12px;font-size:20px}
+body:not([data-mode=cover]) #music {position:fixed; left:var(--safeL); top:var(--safeT); width:var(--mini)}
+#toggle {position:fixed; top:var(--safeT); left:calc(var(--safeL) + var(--mini) + 8px); width:34px; height:34px; display:grid; place-items:center; padding:0; font:21px/1 Georgia}
+.no-music #toggle {left:var(--safeL)}
+[data-mode=film].no-music #film {top:calc(var(--safeT) + 48px); height:calc(100% - var(--safeT) - 48px)}
+body:not([data-mode=cover]) #wish {top:max(17vh, calc(var(--safeT) + 86px))}
+@media (max-aspect-ratio:1/1) {
+  #loading {background-image:url('portrait.jpg');background-position:center}
+  .cover {padding: max(9vh, calc(var(--safeT) + 45px)) 0 0;
+    background:linear-gradient(#051227bb,transparent 38%,transparent 58%,#060c20dc)}
+  .opening {width:100%}
+  .cover h1 {font-size:clamp(32px,13.2vw,86px); margin:1vh 0}
+  .cover h2 {margin:1.5vh 0}
+  .departure {position:absolute; bottom:max(3.7vh,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(87vw,368px)}
+  .cover #start {margin-top:1.2vh; padding:14px 33px}
+  #watch {font-size:11px; padding:7px 11px}
+  [data-mode=free] .foot {bottom:max(env(safe-area-inset-bottom),3.3vh)}
+}
+@media (max-width:800px) {
+  :root {--mini:280px}
+  [data-mode=free] #tips {display:none}
+  .cover .overline {font-size:10px; letter-spacing:.23em}
+}
+@media (max-width:640px) {
+  :root {--safeL:max(10px,env(safe-area-inset-left)); --safeT:max(10px,env(safe-area-inset-top)); --mini:clamp(280px,calc(100vw - 64px),336px)}
+  #top {padding-inline:var(--safeL)}
+  #top button {padding:6px 9px; font:12px system-ui; white-space:nowrap}
+  #top #pause,#top #again {width:35px; height:35px; font:17px Georgia; padding:0}
+  #top>div {gap:5px}
+  body:not(.no-music) #top {padding-top:calc(var(--safeT) + 88px)}
+  body:not(.no-music) #movieButtons {top:calc(var(--safeT) + 87px)}
+  body[data-mode=film]:not(.no-music) #film {top:calc(var(--safeT) + 135px);height:calc(100% - var(--safeT) - 135px)}
+  #wish {top:max(23%,calc(var(--safeT) + 130px))!important}
+  #toggle {left:auto; right:var(--safeL)}
+  .no-music #toggle {right:auto; left:var(--safeL)}
+  .tracklinks {font-size:11px}
+}
+@media (max-width:346px) {
+  :root {--safeL:4px}
+  #toggle {width:28px;height:34px}
+  .departure {width:calc(100vw - 24px)}
+}
+@media (max-aspect-ratio:1/1) and (max-height:740px) {
+  .cover {padding-top:calc(var(--safeT) + 31px)}
+  .departure {bottom:max(1.5vh, env(safe-area-inset-bottom))}
+  .cover #start {padding:11px 27px; margin-top:4px; font-size:15px}
+  .tracklinks {margin-top:0}
+}
+@media (min-aspect-ratio:1/1) and (max-height:570px) {
+  .cover {padding-left:max(3.1vw,env(safe-area-inset-left))}
+  .opening {width:clamp(280px,39vw,336px)}
+  .cover h1 {font-size:clamp(32px,10.9vh,61px); margin:1.6vh 0}
+  .cover h2 {margin:1.75vh 0 2.9vh; font-size:14px}
+  .cover #start {padding:11px 28px; margin-top:1.5vh; font-size:14px}
+  .tracklinks {margin-top:1px;font-size:11px}
+  #top button {font-size:12px}
+  #top #pause,#top #again {width:35px;height:35px}
+  [data-mode=tour] #location {font-size:18px}
+  #line {font-size:13px}
+}
+@media (min-aspect-ratio:1/1) and (max-height:365px) {
+  .cover h1 span {display:inline; margin-right:.22em}
+  .cover .overline {display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-width:625px) {
+  .cover {padding-left:12px}
+  .opening {width:280px}
+  .cover h1 {font-size:40px}
+}
+/* Keep the frame anchored to the viewport, independent of the cover column. */
+body:not([data-mode=cover]) .departure {transform:none;position:static}
+body:not([data-mode=cover]) .cover {z-index:3}
+body:not([data-mode=cover]) #toggle {z-index:4}
+body[data-mode=film] #loading,body[data-mode=film] #stage {visibility:hidden}
+body[data-mode=film] {background:#060e1b}
+.cover .overline {white-space:nowrap; font-size:clamp(9px,1.07vw,12px); letter-spacing:.25em}
+@media (max-aspect-ratio:1/1) {
+  .cover .overline {font-size:clamp(9px,2.6vw,12px);letter-spacing:.18em}
+}
+@media (min-aspect-ratio:1/1) and (max-width:1300px), (min-aspect-ratio:1/1) and (max-aspect-ratio:1.3/1) {
+  :root {--tray:calc(var(--safeT) + 90px)}
+  body:is([data-mode=tour],[data-mode=paused],[data-mode=free]):not(.no-music) #stage {
+    top:var(--tray); height:calc(100% - var(--tray))
+  }
+  body:is([data-mode=tour],[data-mode=paused],[data-mode=free]):not(.no-music) {
+    background:radial-gradient(ellipse at 27% -15%, #29374a, #0b1425 58%,#070e1b)
+  }
+  #top {padding-top:calc(var(--safeT) + 16px)}
+  #top #tips {align-self:center}
+}
+@media (min-aspect-ratio:1/1) and (max-height:550px) {
+  :root {--safeT:max(6px,env(safe-area-inset-top)); --mini:280px; --tray:calc(var(--safeT) + 86px)}
+  .no-music #top {padding-top:var(--safeT)}
+  [data-mode=free] .foot {bottom:max(4px,env(safe-area-inset-bottom))}
+  #top #tips {display:none}
+  .foot #line {margin:2px 0 3px}
+  #top > div {gap:4px}
+  [data-mode=tour] .foot {bottom:max(5px,env(safe-area-inset-bottom))}
+  #unwrap {padding:9px 21px; font-size:14px}
+  #route button {padding:6px 10px}
+}
+@media (min-aspect-ratio:1/1) and (max-width:640px) {
+  :root {--mini:280px}
+  #toggle {right:auto;left:calc(var(--safeL) + 287px)}
+  body:not(.no-music) #top {padding-top:calc(var(--safeT) + 18px)}
+  [data-mode=free] .foot {gap:4px}
+}
+@media (min-aspect-ratio:1/1) and (max-width:530px) {
+  :root {--tray:calc(var(--safeT) + 130px)}
+  body:not(.no-music) #top {padding-top:calc(var(--safeT) + 86px)}
+}
+@media (max-height:430px) {
+  #top .glass {padding-inline:10px}
+  #route button {padding:5px 8px!important}
+  .actions button {font-size:12px!important; padding:7px 12px!important}
+}
+[data-mode=cover].no-music #toggle {display:grid; right:auto; left:var(--safeL)}
+
+  #deck audio {width:100%;height:49px;display:block}
+    #deck small {display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding:7px 11px;color:#ffedc9;font:12px system-ui}
+    body #toggle, body[data-mode=cover].no-music #toggle, #compact {
+  position:fixed;top:var(--safeT);left:var(--safeL);right:auto;display:grid;place-items:center;
+  height:37px;min-width:37px;pointer-events:auto;z-index:5;color:#ffedcb;
+}
+#compact {padding:8px 13px;white-space:nowrap;font:13px system-ui}
+#songOptions {
+  color:#fff2d5;background:radial-gradient(ellipse at 50% 5%,#6d2738,#291a2a 63%,#141924);
+  border:1px solid #e4c89287;border-radius:20px;width:min(91vw,376px);
+  padding:34px 30px 18px;text-align:center;font:14px/1.6 system-ui
+}
+#songOptions::backdrop {background:#080d21a3;backdrop-filter:blur(10px)}
+#songOptions .dismiss {position:absolute;top:7px;right:8px;padding:6px 12px;font:24px Georgia}
+#single {display:inline-block;padding:10px 22px;color:#4c2821;background:#ffe8b7;text-decoration:none;border-radius:48px;font-size:13px}
+#single:hover {background:#fff9e1}
+#songOptions h3 {font:italic 25px/1.15 Georgia,serif;margin:22px auto 8px;text-wrap:balance}
+#songOptions .artist {font:14px Georgia;color:#ebca9c;letter-spacing:.06em;margin:0 0 22px}
+#songOptions p {font-size:12px;color:#f7e5c9cf;margin:15px 0 5px}
+#privacy{font:11px system-ui;color:#e1be8f;padding:9px}
+.record{width:65px;height:65px;margin:auto;box-shadow:0 0 0 1px #ffffff31,0 2px 7px #080817;border-radius:50%;background:radial-gradient(circle,#f7dc99 0 4%,#a42c36 5% 26%,transparent 28%),conic-gradient(from 12deg,#0d111a,#51434b 13%,#14151d 25%,#0f1320 51%,#544349 66%,#171720 80%,#0d111a)}
+[data-mode=cover].edit #music{display:block}
+#deck:empty{display:none}
+#trackInfo {font:11px/1.4 system-ui;color:#fff2d0;text-shadow:0 1px 4px #041020}
+#save {color:#ffe295;font-weight:600}
+#music .tracklinks {justify-content:center;gap:14px}
+body:not(.edit) .cover #start {margin-top:1.2vh}
+@media (max-aspect-ratio:1/1) {
+  body:not(.edit) .departure {bottom:max(10vh,calc(env(safe-area-inset-bottom) + 24px))}
+  body:not(.edit) .cover #start{padding:15px 36px}
+  #toggle, #compact {font-size:12px}
+}
+@media (max-width:390px) {
+  #movieButtons .glass {font-size:11px;padding:9px}
+  #compact {font-size:11px;padding:6px 9px}
+}
+/* Keep the film controls on a single line, including when the score is paused. */
+[data-mode=film] #movieButtons button {white-space:nowrap;height:40px;padding-block:0}
+@media (max-width:560px) {
+  [data-mode=film] #movieButtons {gap:4px}
+  [data-mode=film] #movieButtons button {height:36px;padding-inline:10px;font-size:12px}
+  [data-mode=film] #compact:not([hidden]) {width:36px;min-width:36px}
+  [data-mode=film] #compact .sound-label {display:none}
+}
+@media (max-width:319px) {
+  body[data-mode=film] #movieButtons button {padding-inline:4px}
+}
+@media (max-height:560px) and (orientation:landscape) {
+  body[data-mode=film] {--safeT:max(7px,env(safe-area-inset-top))}
+  [data-mode=film] #movieButtons button {height:34px;padding-inline:10px;font-size:12px}
+  body[data-mode=film].no-music #film {top:calc(var(--safeT) + 40px);height:calc(100% - var(--safeT) - 40px)}
+}
+
+    #dateAction{
+  position:fixed;right:max(3.8vw,env(safe-area-inset-right)); bottom:max(4.8vh,env(safe-area-inset-bottom));
+  box-shadow:0 4px 28px #10070c42; padding:13px 21px;
+  font:500 14px/1.35 'Songti SC',serif;letter-spacing:.08em;
+  color:#fff2c9;background:linear-gradient(130deg,#9e263adc,#5e1526eb); border-color:#ffe1a7b0;
+  z-index:4;animation:appear .46s ease-out
+}
+#dateAction:before {content:'♡';margin-right:8px;font:18px Georgia}
+#dateAction[hidden]{display:none}
+[data-mode=free] #dateAction {bottom:auto;top:max(16vh,86px)}
+#dateAction:hover{background:#aa2b41}
+#dateAction:active{transform:scale(.96)}
+@keyframes appear{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+#route {max-width:96vw;overflow:auto;scrollbar-width:none;pointer-events:auto;white-space:nowrap;align-items:center}
+#route::-webkit-scrollbar{display:none}
+#route button{letter-spacing:.035em;font-size:13px;padding:9px clamp(10px,1.36vw,22px)}
+#location {text-shadow:0 2px 12px #020619c4}
+#line {font-weight:500;text-shadow:0 1px 5px #030716f7,0 2px 19px #030611}
+.cover h2 {line-height:1.5}
+#postcard p {line-height:1.65}
+[data-mode=free] #tips {font:12px/1.4 system-ui}
+@media(min-width:900px) and (max-width:1170px){
+ #route button{padding:8px 11px}
+ [data-mode=free] .foot{gap:8px}
+ [data-mode=free] #letter,[data-mode=free] #giftAgain {font-size:13px;white-space:nowrap;padding-inline:14px}
+}
+@media(max-width:899px){
+ #route button{padding:9px 11px}
+ #route {max-width:94vw;scroll-snap-type:x proximity}
+ #route button{scroll-snap-align:center;flex-shrink:0}
+ [data-mode=free] .foot{bottom:max(2vh,env(safe-area-inset-bottom));gap:6px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #route{flex-wrap:wrap;width:min(94vw,410px);justify-content:center;gap:1px;padding:4px;border-radius:20px}
+ #route button {font-size:clamp(11px,3.16vw,13px);padding:8px 3.05vw}
+ #dateAction {font-size:13px;padding:9px 15px;bottom:max(14.4vh,106px);left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+ [data-mode=free] #dateAction {top:auto;bottom:max(22.5vh,160px)}
+ #line {letter-spacing:.045em;font-size:clamp(12px,3.4vw,15px);padding-inline:10px}
+ [data-mode=tour] .foot{bottom:max(3.5vh,env(safe-area-inset-bottom));padding:0;max-width:100%;text-align:center}
+ #wish{font-size:13px}
+ [data-mode=free] #letter {padding:8px 14px;font-size:13px}
+}
+@media(max-height:545px) and (orientation:landscape){
+ #dateAction {font-size:12px;padding:8px 14px;bottom:4vh}
+ [data-mode=free] #dateAction {top:auto;bottom:17vh}
+ [data-mode=free] #route button {padding:6px 8px!important}
+ [data-mode=free] #letter,[data-mode=free] #giftAgain {white-space:nowrap;font-size:11px!important;padding:7px 10px!important}
+ [data-mode=free] .foot {padding-inline:10px;gap:6px}
+}
+@media (max-width:1150px) {
+  #route button {padding-inline:clamp(6px,1vw,11px)}
+  [data-mode=free] .foot {max-width:100vw}
+}
+@media(max-width:680px) and (orientation:portrait) {
+  #route {display:grid; grid-template-columns:.67fr .81fr .81fr 1fr 1fr 1.26fr; width:min(94vw,416px); padding:5px 7px}
+  #route button, [data-mode=free] #route button {padding:8px 0;min-width:0;font-size:clamp(10px,3.12vw,13px)}
+  [data-mode=free] #dateAction {bottom:max(22.5vh,166px)}
+  [data-mode=tour] #location {font-size:clamp(17px,5.55vw,23px)}
+  [data-mode=tour] .foot {width:100vw}
+}
+@media (max-height:545px) and (orientation:landscape) {
+  [data-mode=free] #route button {padding:6px clamp(5px,.8vw,9px)!important}
+  [data-mode=free] #route {min-width:0}
+}
+/* A little stationery for Olivia's winter trip. */
+:root{--honey:#f6d395;--gilt:#e5bc7f;--china:"Songti SC",STSong,SimSun,serif;--roman:Baskerville,"Times New Roman",serif;--paper:#fff6e5}
+#stage{touch-action:none}
+.cover{background:linear-gradient(90deg,#040f22e6 0%,#0b1026ab 24%,#0e162734 47%,transparent 63%);color:var(--paper)}
+body[data-mode=cover] .cover h1{font-family:var(--roman);font-size:clamp(54px,min(7.65vw,14.2vh),152px);margin:2.55vh 0 0;line-height:.96;letter-spacing:-.048em;text-shadow:0 2px 27px #361b0f70}
+.cover h1 span{font-style:normal;letter-spacing:-.044em;font-size:.789em}
+.cover .skyline{display:block;margin:0 auto clamp(8px,1.5vh,18px);width:min(77%,36vh);color:#ffdb9c;opacity:.94;filter:drop-shadow(0 0 8px #ffbc6140)}
+.cover .overline{font:normal clamp(9px,.8vw,14px)/1.2 var(--roman);letter-spacing:.27em;color:#ffdd9e}
+.cover h2{font:400 clamp(14px,1.29vw,24px)/1.62 var(--china);letter-spacing:.19em;margin:2.5vh 0 3.15vh;text-shadow:0 2px 12px #120a11}
+body:not(.edit) .cover #start{background:linear-gradient(135deg,#b5313d,#95162a 65%,#761628);color:var(--paper);border-color:#fad28a;box-shadow:0 7px 30px #04081973,0 0 22px #ffc26125,inset 0 1px 2px #ffffff2e;transition:filter .3s,box-shadow .3s}
+#start:enabled:hover{filter:brightness(1.15);box-shadow:0 6px 26px #020512a8,0 0 22px #ffc26146!important}
+#arrow svg{vertical-align:-.065em;transition:translate .25s}
+#start:enabled:hover #arrow svg{translate:3px 0}
+#start:disabled{animation:pulse 2s ease-in-out alternate infinite}
+@keyframes pulse{from{opacity:.72}to{opacity:1}}
+#compact,#listen,#watch,#top button,#movieButtons button{color:#fff2d6;border:1px solid #efd6a659;background:linear-gradient(#1921328c,#11192775);backdrop-filter:blur(19px);box-shadow:0 2px 15px #050a1a24;text-shadow:0 1px 6px #070918}
+#compact:not([hidden]){display:flex;gap:8px;align-items:center;justify-content:center;font:500 12px system-ui;letter-spacing:.06em}
+.meter{height:18px;display:flex;align-items:center;gap:2.5px}
+.meter i{display:block;background:var(--honey);border-radius:5px;width:2px;height:7px}
+.meter i:nth-child(2){height:13px;animation-delay:-.52s!important}
+.meter i:nth-child(3){height:17px;animation-delay:-.22s!important}
+.meter i:nth-child(4){height:11px;animation-delay:-.45s!important}
+.meter i:nth-child(5){height:6px;animation-delay:-.31s!important}
+[data-state="on"] .meter i{animation:sing .6s ease-in-out infinite alternate}
+[data-state="off"] .meter i{height:2px}
+@keyframes sing{from{transform:scaleY(.37)}to{transform:scaleY(1.13)}}
+body:not([data-mode=cover]) #compact[data-state="on"] .sound-label{display:none}
+#top button,#compact:not([hidden]),#watch{height:40px}
+#top button:not(#skip),body:not([data-mode=cover]) #compact[data-state="on"]{width:40px;min-width:40px;padding:0;align-items:center;justify-content:center;display:flex}
+#top button:hover,#compact:hover,#watch:hover{background-color:#40332f6e;border-color:#ffd390ba}
+#camera svg{width:19px}
+#top>div{gap:8px}
+#skip{letter-spacing:.08em;font:13px var(--china)}
+body[data-mode=tour] .hud{background:linear-gradient(#050b1d66,transparent 16%,transparent 73%,#091327b5)}
+[data-mode=tour] #location{color:var(--paper);letter-spacing:-.02em;font:italic clamp(24px,2.7vw,52px)/1.1 var(--roman);text-shadow:0 2px 13px #050b1fb8}
+#line{color:#ffe8bb;letter-spacing:.093em;font-weight:500;line-height:1.6}
+#dateAction{background:linear-gradient(143deg,#a3293bdc,#630f21f2);border-color:#edca92bf;box-shadow:0 6px 27px #15081248;backdrop-filter:blur(18px)}
+#dateAction:before{color:#ffe3b4;vertical-align:-.08em}
+#unwrap{letter-spacing:.12em;box-shadow:0 0 28px #ffd89870,0 2px 28px #0307138c}
+#timeline{position:absolute;left:0;right:0;bottom:0;height:max(24px,env(safe-area-inset-bottom));pointer-events:auto;touch-action:none;z-index:5}
+#track{position:absolute;left:0;right:0;bottom:0;height:3px;background:#f9d6a138;transition:height .2s}
+#progress{height:100%;background:linear-gradient(90deg,#c99857,#ffe1a3)}
+#progress:after{content:'';position:absolute;height:6px;width:6px;border-radius:50%;background:#fff7e9;right:0;top:50%;transform:translate(50%,-50%);box-shadow:0 0 8px #ffd184}
+#pins i{position:absolute;top:0;height:100%;width:1px;background:#14233991}
+#scrub{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;opacity:.001;pointer-events:auto;touch-action:none}
+#clocktip{font:12px system-ui;letter-spacing:.04em;color:#ffebc8;position:absolute;bottom:94%;left:50%;padding:7px 12px;transform:translateX(-50%);border:1px solid #d8ad7877;border-radius:22px;background:#11192bd1;white-space:nowrap;opacity:0;pointer-events:none}
+#timeline:focus-within #track,#timeline:hover #track{height:6px}
+#timeline:has(:focus-visible) #clocktip,#timeline.scrubbing #clocktip{opacity:1}
+[data-mode=free] #timeline{display:none}
+body[data-mode=free] #route,body[data-mode=paused] #route{background:#101b2bbb;border-color:#e8cf9a63}
+#route button.on{background:linear-gradient(130deg,#fff1ca,#edbf83)}
+#postcard{padding:38px clamp(29px,4vw,47px) 31px;text-align:center;width:min(465px,94vw);color:#522a22;border:1px solid #e9ce9e;outline:1px solid #c39d64;outline-offset:-10px;
+ background:radial-gradient(ellipse at 50% 40%,#fffdf1,#fff4dc 76%,#f7e2ba);border-radius:5px;box-shadow:0 14px 87px #0008}
+#postcard[open]{animation:unfold .57s cubic-bezier(.12,.79,.23,1.02)}
+#postcard::backdrop{background:#070c1ed4;backdrop-filter:blur(9px)}
+#postcard .skyline{width:min(60%,23vh);color:#a27839}
+#postcard h3{font:italic normal clamp(26px,4.35vh,39px)/1.1 var(--roman);margin:4px 0 20px;color:#9f2435;letter-spacing:-.035em}
+#postcard p{font:normal clamp(14px,1.98vh,17px)/1.72 var(--china);margin:.61em 0;text-align:justify;white-space:normal}
+#postcard .dear{color:#8b2130}#postcard .greeting{color:#244338;margin-top:1.05em}
+#postcard .signature{color:#9f2435;font:italic 24px/1.1 'Snell Roundhand',var(--roman);text-align:right;padding-top:6px}
+#postcard #close{width:35px;height:35px;color:#954435}
+@keyframes unfold{from{transform:perspective(900px) translateY(6vh) rotateX(-17deg) scale(.86);opacity:.2}to{transform:perspective(900px) translateY(0)rotateX(0)scale(1);opacity:1}}
+@media(max-aspect-ratio:1/1){
+ .cover {background:linear-gradient(#040f21db,#07132a7f 20%,transparent 45%,transparent 63%,#061124a8);padding-top:max(9.3svh,calc(var(--safeT) + 51px))}
+ .cover .skyline{width:min(46vw,26vh);margin-bottom:1.1vh}
+ .cover .overline{font-size:clamp(8px,2.23vw,11px);letter-spacing:.236em}
+ body[data-mode=cover] .cover h1{font-size:clamp(30px,min(11.34vw,7vh),76px);margin:1.2vh auto 0;white-space:nowrap}
+ .cover h1 span{font-size:.92em} .cover h1 span:after{content:none}
+ .cover h2{margin:1.17vh 0 0;font-size:clamp(13px,3.72vw,17px);letter-spacing:.178em}
+ #dateAction:active{transform:translateX(-50%) scale(.96)}
+}
+@media(max-width:680px){
+ #skip {font-size:12px;letter-spacing:.025em}
+ #top>div{gap:5px}
+ body:not([data-mode=cover]) #compact[data-state="on"],#top button:not(#skip),#top button,#compact:not([hidden]),#watch{height:36px}
+ #top button:not(#skip),body:not([data-mode=cover]) #compact[data-state="on"]{width:36px;min-width:36px}
+ #compact:not([hidden]){font-size:11px;gap:6px;padding-inline:10px}
+ [data-mode=tour] #location{font-size:clamp(21px,6.35vw,28px)}
+ [data-mode=tour] .foot{bottom:max(4.3vh,calc(env(safe-area-inset-bottom) + 12px))}
+ #line{margin-top:6px;letter-spacing:.057em}
+ #dateAction{bottom:max(14.25vh,calc(env(safe-area-inset-bottom) + 92px))}
+ #postcard{padding:30px 28px 26px}
+ #postcard h3{margin-bottom:15px}
+ #postcard p{font-size:clamp(14px,1.9vh,16px);line-height:1.58}
+ #wish{font-size:13px;padding:10px 17px}
+}
+@media (max-height:560px) and (orientation:landscape){
+ .cover .skyline{width:29vh;margin-bottom:5px}
+ body[data-mode=cover] .cover h1{font-size:min(7.75vw,12.8vh)}
+ .cover .overline{display:none}
+ .cover .opening{width:37vw}
+ .cover h2 {font-size:clamp(10px,1.55vw,14px);margin:1.9vh 0}
+ body:not(.edit) .cover #start {font-size:12px;padding:11px 23px}
+ [data-mode=tour] .foot{bottom:22px}
+ [data-mode=tour] #dateAction{bottom:24px}
+ [data-mode=tour] #location {font-size:20px}
+ [data-mode=tour] #line {font-size:12px}
+ #top button:not(#skip),body:not([data-mode=cover]) #compact[data-state="on"]{height:34px;width:34px;min-width:34px}
+ #top #skip,#watch,#compact:not([hidden]){height:34px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}}
+/* A bound album of actual frames. Layout is shared by the network and single-file editions. */
+#memories{width:min(960px,94vw);max-width:none;max-height:91dvh;overflow-y:auto;overscroll-behavior:contain;color:#48271f;padding:0;border:none;border-radius:7px;background:linear-gradient(148deg,#fff8e7,#ffefd1 67%,#f6deb6);box-shadow:0 24px 130px #060814aa;scrollbar-width:thin;scrollbar-color:#a8784280 transparent}
+#memories[open]{animation:unfold .42s ease-out}
+#memories::backdrop{background:#020716c7;backdrop-filter:blur(11px)}
+#memories button{color:inherit}
+#memories button:focus-visible,#pillow:focus-visible{outline:2px solid #aa3240;outline-offset:2px}
+.paper{margin:8px;padding:24px clamp(15px,3vw,38px) 20px;position:relative;border:1px solid #ae804491;text-align:center;background:radial-gradient(ellipse at center,#fffefa70,transparent 75%)}
+.foil{color:#926126;font:11px var(--roman);letter-spacing:.25em}
+#memories #shutBook{display:grid;place-items:center;position:absolute;right:9px;top:9px;height:38px;width:38px;border-radius:50%;color:#9d2431}
+#memories #shutBook:hover{background:#e6c69541}
+#albumTitle{margin:6px 0 21px;color:#9a2432;font:italic clamp(35px,6vh,58px)/1.05 var(--roman);letter-spacing:-.04em}
+#prints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px 15px}
+#prints button{border-radius:2px;background:#fffcf4;border:1px solid #e9d2b5;box-shadow:0 3px 7px #66230924;padding:5px;transition:transform .27s,box-shadow .27s;position:relative}
+#prints button:hover{transform:scale(1.04) rotate(-1deg);box-shadow:0 5px 22px #66230940;z-index:1}
+#prints .note{font:500 clamp(12px,1.67vh,16px)/1.24 var(--china);letter-spacing:.07em;display:block;padding:8px 0 3px}
+#prints button[aria-current]{color:#9a2231;outline:1.5px solid #ae383d}
+#prints button[aria-current]:after{content:'♥';color:#f7ce85;position:absolute;right:8px;top:10px;background:#a0202b;border:2px solid #dfac6f;box-shadow:0 2px 6px #0003;border-radius:50%;width:21px;line-height:21px;font-size:12px}
+#prints small{position:absolute;bottom:4px;left:4px;padding:3px 6px;font:11px/1 var(--roman);letter-spacing:.06em;border-radius:3px;color:#fff4d9;background:#140d1a9e}
+.photo{position:relative;display:block;aspect-ratio:16/9;background-image:url('chapters.webp');background-size:400% 300%;background-color:#192139}
+#memories #bedtimeChapter,#pillow{display:inline-flex;align-items:center;gap:10px;color:#fce9c2;background:linear-gradient(120deg,#254849,#102b31);line-height:1.3;letter-spacing:.075em;font-size:15px;padding:12px 25px;border-radius:36px;margin-top:24px}
+#bedtimeChapter b{font:20px/1 var(--roman);transition:translate .22s}
+#bedtimeChapter:hover b{translate:3px 0}
+#postcard #pillow{margin-top:12px;font-size:14px;padding:10px 20px}
+[data-mode=film] #postcard #pillow,#top #exitBed,.actions #goodnight,#bedside{display:none}
+#peek{width:178px;position:absolute;bottom:100%;pointer-events:none;opacity:0;transform:translate(-50%,4px);background:#fff4dd;border:1px solid #deb678;color:#4a231d;box-shadow:0 4px 24px #17101d8a;border-radius:4px;padding:4px;text-align:center;transition:opacity .15s,transform .15s;font:12px/1.8 var(--china)}
+#peek.visible{opacity:1;transform:translate(-50%,0)}
+#peek.visible .photo{margin-bottom:3px}
+#timeline:has(#peek.visible) #clocktip{opacity:0}
+#top #exitBed{display:none!important}
+[data-mode=free][data-stop="11"] .actions #goodnight,#bedside button{display:inline-flex;align-items:center;gap:8px;border-color:#efc78aaa;font:14px var(--china);letter-spacing:.06em;white-space:nowrap;padding:10px 18px;background:linear-gradient(160deg,#182f4ec9,#141630e0);box-shadow:inset 0 0 8px #fcdc9210,0 4px 19px #10152d3d;color:#ffedcd}
+[data-mode=free][data-stop="11"] .foot{display:flex;flex-direction:column;gap:10px;bottom:max(2.2vh,env(safe-area-inset-bottom))}
+[data-mode=free][data-stop="11"] .actions{display:flex;gap:8px}
+[data-mode=free][data-stop="11"] #giftAgain{order:0}
+[data-mode=free][data-stop="11"] #goodnight svg,#bedside button svg{color:#ffda99;width:17px;height:17px}
+[data-mode=free][data-stop="11"] #goodnight{order:2}
+[data-mode=dream] #top #exitBed{display:flex!important}
+[data-mode=dream] #top :is(#pause,#again,#book,#tips),[data-mode=dream] :is(#dateAction,#timeline,.foot){display:none!important}
+[data-mode=dream] .hud{background:linear-gradient(#070e273b,transparent 17%,transparent 61%,#070e27b0 95%)}
+[data-mode=dream] #bedside{position:absolute;bottom:max(4vh,calc(env(safe-area-inset-bottom) + 13px));text-align:center;width:100%;display:block;color:#fff2d7;text-shadow:0 2px 10px #060819}
+#moonTitle{font:italic clamp(29px,4.6vw,52px)/1 var(--roman);letter-spacing:-.043em;margin-bottom:9px}
+#whisper{font:500 clamp(13px,1.27vw,19px)/1.5 var(--china);letter-spacing:.09em;color:#ffdfab}
+#bedside .moonNav{display:flex;gap:10px;justify-content:center;margin-top:19px}
+#bedside #onceMore{padding:0;justify-content:center;width:40px;height:40px}
+#bedside button{backdrop-filter:blur(14px);background:#0f1b36a6}
+#bedside button:disabled{opacity:.44;cursor:default}
+[data-mode=dream] #stage{cursor:pointer}
+body.fadeIn #stage{animation:dreamFade 1.14s ease-out}
+@keyframes dreamFade{from{filter:brightness(.36) blur(7px)}to{filter:none}}
+@media (min-width:1100px) and (max-height:750px){#memories{width:min(90vw,115vh)}#prints{gap:10px}#albumTitle{margin-bottom:12px}.paper{padding:15px 24px}#memories #bedtimeChapter{margin-top:13px}}
+@media (max-width:720px){
+ #memories{width:min(97vw,530px);max-height:94dvh}
+ #prints{grid-template-columns:1fr 1fr;gap:11px 8px}
+ #prints .note{font-size:13px;padding:6px 0 2px}
+ .paper{margin:6px;padding:22px 10px 16px}
+ #memories .foil{font-size:9px;letter-spacing:.13em}
+ #memories #shutBook{top:2px;right:1px}
+ #memories #albumTitle{margin:6px 0 16px}
+ #memories #bedtimeChapter{font-size:14px;padding:11px 13px;margin-top:19px}
+ [data-mode=free][data-stop="11"] #letter{font-size:13px;white-space:nowrap}
+ [data-mode=free][data-stop="11"] #giftAgain,[data-mode=free][data-stop="11"] .actions #goodnight{font-size:13px;padding:9px 12px;gap:5px;letter-spacing:0}
+ [data-mode=free][data-stop="11"] .actions{gap:5px}
+ body:not([data-mode=cover]):not([data-mode=film]) #compact .sound-label{display:none}
+ #compact[data-state="off"] .meter:after{content:'▷';color:#ffe1a1}
+ #compact[data-state="off"] .meter i{display:none}
+ #bedside button{padding:10px 16px;font-size:13px}
+ #bedside .moonNav{margin-top:16px}
+ #moonTitle{font-size:clamp(29px,8vw,40px)}
+ #whisper{letter-spacing:.04em}
+}
+@media(max-width:370px){
+ [data-mode=free][data-stop="11"] .actions :is(#letter,#giftAgain,#goodnight){padding:8px 7px!important;font-size:12px!important}
+ #top button:not(#skip),#top #skip{height:32px}
+ #top button:not(#skip){min-width:32px;width:32px}
+ #top #skip{padding-inline:7px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #memories{width:min(98vw,810px)}
+ #prints{grid-template-columns:repeat(4,1fr)}
+ [data-mode=free][data-stop="11"] .foot{gap:5px}
+ #bedside .moonNav{margin-top:0}
+ [data-mode=dream] #bedside{display:flex;bottom:max(9px,env(safe-area-inset-bottom));align-items:flex-end;padding-inline:3vw;justify-content:space-between;flex-wrap:wrap}
+ #moonTitle{font-size:26px;text-align:left}
+ #whisper{font-size:12px;position:absolute;bottom:0;left:3vw}
+ #bedside #moonTitle{margin-bottom:21px}
+ #bedside button{padding:8px 12px;font-size:12px}
+ #bedside #onceMore{width:35px;height:35px}
+}
+#filmExtra.highlight{background:#ffdc9d;border-color:white;color:#63252a;text-shadow:none}
+@media (max-width:455px){
+ [data-mode=film] #movieButtons{gap:4px}
+ [data-mode=film] #movieButtons button{padding-inline:9px;font-size:12px;letter-spacing:0}
+ [data-mode=film] #compact:not([hidden]) .sound-label{display:none}
+}
+@media (max-width:354px){
+ [data-mode=film] #movieButtons button{padding-inline:7px;font-size:11px}
+}
+/* Leave the gold inscription and the faces unobstructed in landscape. */
+@media (min-width:730px) and (min-aspect-ratio:6/5) and (min-height:551px) {
+ [data-mode=dream] #bedside{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;text-align:left;padding-inline:4vw}
+ #bedside #moonTitle{font-size:clamp(31px,3.66vw,52px);margin-bottom:32px}
+ #bedside #whisper{position:absolute;bottom:0;left:4vw}
+}
+@media(max-height:500px) and (min-aspect-ratio:17/10){
+ [data-mode=free][data-stop="11"] .actions{position:fixed;right:max(12px,env(safe-area-inset-right));top:49%;transform:translateY(-50%);flex-direction:column;align-items:stretch}
+ [data-mode=free][data-stop="11"] .actions button{margin:0;width:100%;justify-content:center}
+}
+#memories #shutBook{position:sticky;float:right;z-index:2;top:5px;margin:-15px -20px 0 -18px;background:#fff3dbee;box-shadow:0 2px 12px #49201013}
+@media(max-width:720px){#memories #shutBook{margin:-18px -6px 0 -32px;width:33px;height:33px}}
+#memories #shutBook:hover{background:#f3dcb4}
+/* Two departures from the same Christmas cover. */
+body:not([data-mode=cover]) #airportOpen,body:not([data-mode=travel]) :is(#flightDeck,#backAir,#airPause),body:not([data-mode=free]) #fromNY,
+[data-mode=travel] :is(.foot,#tips,#again,#timeline,#skip,#book,#pause,#dateAction),#flightDeck [hidden]{display:none!important}
+#airportOpen,#memories #airChapter{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:15px var(--china);letter-spacing:.075em;border:1px solid #e6bf827d;color:var(--paper);background:linear-gradient(135deg,#19283dd9,#16233ad9);padding:11px 22px;margin-top:13px;border-radius:44px;backdrop-filter:blur(15px);box-shadow:0 6px 18px #08112035;transition:transform .3s,background-color .3s}
+#airportOpen span{font-size:.83em;color:var(--honey);border-left:1px solid #e7c99966;padding-left:11px}
+#airportOpen svg,#fromNY{color:var(--honey)}
+#airportOpen:disabled{opacity:.65}
+#airportOpen:enabled:hover,#airChapter:hover{transform:translateY(-2px);border-color:var(--honey)}
+#memories #airChapter{margin:12px 10px 0 0;background:linear-gradient(135deg,#ab2d3f,#74152c);padding-block:14px}
+[data-mode=travel] .hud{background:linear-gradient(#030a1ea6,transparent 24%,transparent 73%,#040c1cba)}
+[data-mode=travel] #top{padding-top:var(--safeT)!important}
+[data-mode=travel] #top #backAir{width:auto;padding:0 15px;letter-spacing:.065em;font:14px var(--china)}
+#flightDeck{position:absolute;inset:0;pointer-events:none;color:var(--paper);text-align:center;text-shadow:0 1px 6px #0009,0 1px 22px #080c19c4}
+#flightDeck button{font:15px var(--china);letter-spacing:.05em;color:inherit;background:#0c1429b8;backdrop-filter:blur(17px);border:1px solid #e5bf85aa;white-space:nowrap;box-shadow:0 3px 14px #0205184d;border-radius:40px;padding:13px 21px;transition:transform .29s,filter .24s;pointer-events:auto}
+#flightDeck button:hover{transform:translateY(-3px);filter:brightness(1.14);border-color:#ffe09c}
+#airTitle{position:absolute;top:max(4vh,var(--safeT));left:50%;transform:translateX(-50%);width:max-content}
+#flightTag{white-space:pre;letter-spacing:.24em;color:#ffe3ab;font:500 11px var(--roman)}
+#cityTitle{font:italic clamp(30px,5.55vh,71px)/1.05 var(--roman);letter-spacing:-.037em;margin:5px auto;color:#fff8e3}
+#airLine{font:clamp(13px,1.73vh,19px)/1.4 var(--china);letter-spacing:.09em}
+#gate,#onBoard{position:absolute;bottom:max(3.6vh,calc(env(safe-area-inset-bottom) + 13px));left:50%;translate:-50% 0;display:flex;align-items:center;gap:13px}
+#gate{width:min(89vw,1120px)}
+#destinations{flex:1;display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#destinations button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;height:clamp(62px,10.1vh,95px);border-radius:12px;overflow:hidden;padding:0 0 0 52%;background:linear-gradient(110deg,#0b1927da,#122138ed);border-color:#f6d39573}
+#destinations button span{position:absolute;inset:0;width:52%;background-image:url('gates.webp');background-size:400% 100%;mask-image:linear-gradient(to right,black 74%,transparent)}
+#destinations button b{font-size:clamp(12px,1.18vw,18px);font-weight:500}
+#destinations button small{margin-top:4px;color:var(--honey);font:italic 14px var(--roman)}
+#destinations button.stamped:after{content:'✓';position:absolute;top:3px;left:4px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffd19f;background:#ad2336;color:#ffe5a3;font:13px var(--roman);width:18px;height:18px}
+#flightDeck :is(#through,#actHere){color:#fff2d6;background:linear-gradient(125deg,#b9313fee,#81112bf2);border-color:#ffda97}
+#flightDeck #through{display:flex;gap:8px;align-items:center;padding:16px 22px}
+#through small{font:14px var(--roman);color:#fce0b2}
+#through i{font:19px/1 var(--roman)}
+#airSeek{position:absolute;bottom:0;width:100%;height:3px;background:#f9d6a13d}
+#airSeek div{height:100%;background:linear-gradient(90deg,#c99857,#ffe1a3)}
+#airRange{position:absolute;inset:auto 0 0;width:100%;height:24px;margin:0;cursor:pointer;pointer-events:auto;opacity:.001}
+#airSeek:focus-within{height:6px}
+@media(orientation:landscape) and (max-width:1050px){
+ #gate{width:96vw;gap:7px}
+ #destinations{gap:6px}
+ #destinations button{padding-left:47%}
+ #destinations button span{width:45%}
+ #flightDeck #through{padding:13px 15px;font-size:14px}
+ #through small{display:none}
+}
+@media(orientation:portrait){
+ body:not(.edit) .departure{bottom:max(5.8vh,calc(env(safe-area-inset-bottom) + 9px))}
+ #airTitle{top:max(11vh,calc(var(--safeT) + 50px))}
+ #flightTag{font-size:10px}
+ #cityTitle{font-size:clamp(33px,5.3vh,60px);margin:8px auto}
+ #airLine{font-size:clamp(12px,3.4vw,18px);max-width:94vw}
+ #gate{flex-direction:column;gap:12px;bottom:max(3.3vh,calc(env(safe-area-inset-bottom) + 9px));width:min(92vw,543px)}
+ #destinations{grid-template-columns:1fr 1fr;width:100%;gap:8px}
+ #destinations button{height:clamp(49px,7.5svh,93px);padding-left:50%}
+ #destinations button span{width:50%}
+ #destinations button b{font-size:clamp(13px,3.55vw,18px)}
+ #destinations button small{font-size:13px;margin-top:2px}
+ #flightDeck #through{padding:12px 24px}
+ #onBoard{gap:8px;bottom:max(7.8vh,calc(env(safe-area-inset-bottom) + 15px))}
+ #onBoard button{font-size:clamp(12px,3.5vw,17px);padding:12px 15px}
+ #memories #airChapter{margin:15px auto 0;font-size:14px;padding-block:11px}
+ #memories #bedtimeChapter{margin-top:8px}
+}
+@media(orientation:portrait) and (max-height:685px){
+ #gate{gap:7px;bottom:max(1.85vh,env(safe-area-inset-bottom))}
+ #destinations{gap:5px}
+ #destinations button{height:7.28svh}
+ #flightDeck #through{padding:9px 16px;font-size:14px}
+ #airportOpen{margin-top:8px;padding-block:9px;font-size:13px}
+ #destinations button small{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:585px){
+ #airTitle{top:var(--safeT)}
+ #flightTag{display:none}
+ #cityTitle{font-size:25px;margin:0 0 3px}
+ #airLine{font-size:11px;letter-spacing:.03em}
+ #gate,#onBoard{bottom:max(9px,env(safe-area-inset-bottom))}
+ #onBoard button,#flightDeck #through{font-size:12px;padding:10px 15px}
+ #airportOpen{margin-top:8px;font-size:12px;padding:7px 15px}
+ #destinations button{height:clamp(40px,13.5vh,60px)}
+ #destinations button small{margin-top:1px;font-size:11px}
+}
+@media(orientation:landscape) and (max-width:725px){
+ #destinations button{padding:0;align-items:center}
+ #destinations button span,#through i,#flightDeck[data-view=terminal] #airLine{display:none}
+ #airTitle{left:42%}
+ #top #backAir{font-size:12px!important;padding:0 9px!important}
+}
+#onBoard{z-index:1}
+@media(orientation:landscape){
+ #flightDeck[data-view=land] #airTitle{top:auto;bottom:max(4.1vh,calc(env(safe-area-inset-bottom) + 14px));left:4vw;transform:none;text-align:left}
+ #flightDeck[data-view=land] #onBoard{left:auto;right:4vw;translate:0 0}
+ #flightDeck[data-view=land] #cityTitle{margin:4px 0}
+ [data-air=land] .hud{background:linear-gradient(#060d214d,transparent 17%,transparent 72%,#050c1ebf)}
+}
+@media(orientation:landscape) and (max-width:635px){
+ #flightDeck[data-view=land] #airLine{font-size:10px;max-width:33vw}
+ #flightDeck[data-view=land] #cityTitle{font-size:20px}
+ #flightDeck #onBoard{gap:5px}
+ #flightDeck #onBoard button{font-size:11px;padding-inline:9px}
+}
+[data-world] .cover .skyline{width:min(53%,25vh)}
+[data-world][data-mode=cover] #airportOpen[hidden]{display:none}
+[data-world] .cover{background:linear-gradient(90deg,#03102bef,#080e27b3 31%,#08102737 53%,transparent 65%)}
+[data-world] #loading{background-image:url('terminal.jpg')}
+@media(orientation:portrait){
+ [data-world] .cover{background:linear-gradient(#040f21ee,#0c183599 24%,transparent 39%,transparent 62%,#05112699)}
+ [data-world] .cover .skyline{width:min(36vw,21vh)}
+}
+#top button#passport.glass{display:none}
+body.collected:is([data-mode=travel],[data-mode=dream]) #top #passport{display:flex;gap:6px;width:auto;background:linear-gradient(130deg,#b92d41,#720f28);border-color:#ffd58c;padding:0 14px;color:#fff4d7;font:13px var(--china);white-space:nowrap;animation:arrival .85s ease-out}
+@keyframes arrival{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@media(max-width:525px){
+ body.collected:is([data-mode=travel],[data-mode=dream]) #top #passport{padding:0;width:36px}
+ #passport span{display:none}
+}
+@media(max-width:350px){
+ [data-mode=travel] #top #backAir{letter-spacing:0;font-size:12px;padding:0 9px}
+}
+</style>
+  <body data-mode="cover" class="no-music">
+    <canvas id="stage" aria-label="Olivia 兔兔的纽约圣诞夜"></canvas>
+    <div id="loading" aria-hidden="true"></div>
+    <video id="film" playsinline controls muted preload="none" poster="cover.jpg" hidden aria-label="纽约圣诞夜 · 3 分 55 秒"></video>
+    <main>
+      <section class="cover">
+        <div class="opening">
+          <div class="intro">
+            <svg class="skyline" viewBox="0 0 340 65" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+ <path opacity=".72" d="M1 54H131M209 54H339M31 59h80m118 0h80"/>
+ <path d="M16 51c21-1 39-6 53-25q21 23 63 25M30 54V50m8 4v-6m8 6v-9m8 9V41m8 13V34m15 20V34m7 20V40m7 14V44m7 10v-8m7 8v-7m7 7v-5m8 5v-4"/>
+ <path d="M66 54V23h6v31m-8-28h10m-8 4h6m-3-10v-4m18 23V28h9v12h5V23h4V17h4V7m0 10h4v6h4v15h9v8m-11-21v8m-11-8v13"/>
+ <path d="M211 54v-8h7V29h8V18h5V11h3V2m0 9h3v7h5v25h7V32h7l5-11 5 11h4v17h9V38h8v6h8v10m-34-33v-7m-27 5v23m-5-19v22m10-22v20m-16-10v12m40-9v10m-5-10v10m50 8v-7h11v7"/>
+ <g stroke-width="1.8">
+  <path d="M145 54c-7-5-9-14 2-20-9-12-6-23-2-21 3 1 6 10 7 18l5-14q6-8 6 2l-5 13q8 1 12 9 4-8 12-9l-5-13q0-10 6-2l5 14c1-8 4-17 7-18 4-2 7 9-2 21 11 6 9 15 2 20M145 54q13 6 25-4 12 10 25 4M153 40v1m34-1v1"/>
+  <path d="M168 44q2 3 4 0" fill="currentColor"/>
+ </g>
+ <g fill="currentColor" stroke="none">
+  <path d="M170 2q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7M44 18q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6M294 15q1 6 5 7-4 1-5 7-1-6-5-7 4-1 5-7"/>
+  <circle cx="19" cy="37" r="1.4"/><circle cx="81" cy="9" r="1.3"/><circle cx="126" cy="18" r="1.4"/><circle cx="209" cy="14" r="1.3"/><circle cx="315" cy="37" r="1.3"/>
+ </g>
+</svg>
+
+            <div class="overline">NEW YORK CITY　✦　DECEMBER 25</div>
+            <h1><span>A Bunny</span> Christmas</h1>
+            <h2>给 Olivia 兔兔的纽约圣诞夜</h2>
+          </div>
+          <div class="departure">
+            <aside id="music" hidden aria-label="制作有声网页">
+              <div id="deck"></div>
+              <div class="tracklinks">
+                <button id="pick" type="button">添加整首音频</button>
+                <input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav" hidden>
+                <button id="save" type="button" hidden>保存有声网页 ↓</button>
+                <button id="reset" type="button" hidden>移除音频</button>
+              </div>
+              <div id="trackInfo" hidden role="status"></div>
+            </aside>
+            <button class="gold" id="start" disabled><span id="label" role="status">正在点亮纽约的灯</span><span aria-hidden="true" id="arrow"><svg aria-hidden="true" width="25" height="14" viewBox="0 0 25 14" stroke="currentColor" stroke-linecap="round" fill="none"><path d="M1 7h22m-7-5 7 5-7 5"/></svg></span></button>
+            <button id="airportOpen" disabled type="button"><svg viewBox="0 0 24 24" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="m3 10 2-1 5 1 7-7Q21 0 22 2T20 7l-6 6 1 7-2 2-3-7-5 3-1 3-1-3-3-2 3-.3 4-4Z"/></svg>去机场<span>环球旅行</span></button><p id="explain" role="status" hidden></p>
+          </div>
+        </div>
+      </section>
+      <button class="glass" id="toggle" type="button" aria-label="送给你的歌" aria-haspopup="dialog" aria-controls="songOptions">♫</button>
+      <button class="glass" id="compact" type="button" hidden>播放音乐</button>
+      <button class="movieLink" id="watch" type="button">观看影片</button>
+      <div id="movieButtons" role="group" aria-label="影片选项">
+        <button class="glass" id="return" type="button">回到封面</button>
+        <button class="glass" id="filmWorld" type="button" aria-controls="film">环球旅行</button>
+        <button class="glass" id="filmExtra" type="button" aria-controls="film">晚安彩蛋</button>
+        <button class="glass" id="read"  type="button">圣诞来信</button>
+      </div>
+      <section class="hud">
+        <div id="top">
+          <span id="tips">拖动看四周 · 缩放靠近 · 点一点兔兔或圣诞树</span
+          ><span class="overline">✦　FOR OLIVIA</span>
+          <div>
+            <button id="passport" class="glass" title="收下环球圣诞明信片" aria-label="收下环球圣诞明信片" data-src="passport.jpg"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>收明信片</span></button><button class="glass" id="camera" type="button" aria-label="拍一张圣诞明信片" title="拍一张圣诞明信片"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h4l2-3h6l2 3h4q1.5 0 1.5 1.5V18q0 2-2 2h-17q-2 0-2-2V8.5Q1.5 7 3 7Z"/><circle cx="12" cy="13" r="4.2"/><circle cx="19" cy="10" r=".45"/></svg></button>
+            <button class="glass" id="skip">自由探索</button
+            ><button class="glass" id="pause" title="暂停">Ⅱ</button
+            ><button class="glass" id="again" aria-label="重新出发" title="重新出发">↻</button>
+          </div>
+        </div>
+        <div id="wish" role="status"></div><button id="dateAction" type="button" hidden class="glass"></button>
+        <div class="foot">
+          <button id="unwrap" class="gold">拆开圣诞礼盒</button>
+          <div class="actions"><button class="gold" id="letter">✉　拆开圣诞来信</button><button class="glass" id="giftAgain">再拆一次</button></div>
+          <div id="location"></div>
+          <div id="line"></div>
+          <nav id="route" aria-label="选择地点"><button>家</button><button>大桥</button><button>哥大</button><button>早午餐</button><button>星巴克</button><button>中央公园</button><button>SoHo</button><button>7 号线</button><button>火锅</button><button>冰场</button><button>兔兔</button><button>礼盒</button></nav>
+        </div>
+        <div id="timeline"><div id="track"><div id="progress"></div><span id="pins" aria-hidden="true"></span></div>
+          <input type="range" min="0" step=".04" max="234.72" value="0" id="scrub" aria-label="调整旅程进度"><output id="clocktip" for="scrub"></output>
+        </div>
+      </section>
+    </main>
+    <dialog id="postcard" aria-label="写给 Olivia 兔兔的信">
+      <button id="close" aria-label="合上信">×</button>
+      <svg class="skyline" viewBox="0 0 340 65" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+ <path opacity=".72" d="M1 54H131M209 54H339M31 59h80m118 0h80"/>
+ <path d="M16 51c21-1 39-6 53-25q21 23 63 25M30 54V50m8 4v-6m8 6v-9m8 9V41m8 13V34m15 20V34m7 20V40m7 14V44m7 10v-8m7 8v-7m7 7v-5m8 5v-4"/>
+ <path d="M66 54V23h6v31m-8-28h10m-8 4h6m-3-10v-4m18 23V28h9v12h5V23h4V17h4V7m0 10h4v6h4v15h9v8m-11-21v8m-11-8v13"/>
+ <path d="M211 54v-8h7V29h8V18h5V11h3V2m0 9h3v7h5v25h7V32h7l5-11 5 11h4v17h9V38h8v6h8v10m-34-33v-7m-27 5v23m-5-19v22m10-22v20m-16-10v12m40-9v10m-5-10v10m50 8v-7h11v7"/>
+ <g stroke-width="1.8">
+  <path d="M145 54c-7-5-9-14 2-20-9-12-6-23-2-21 3 1 6 10 7 18l5-14q6-8 6 2l-5 13q8 1 12 9 4-8 12-9l-5-13q0-10 6-2l5 14c1-8 4-17 7-18 4-2 7 9-2 21 11 6 9 15 2 20M145 54q13 6 25-4 12 10 25 4M153 40v1m34-1v1"/>
+  <path d="M168 44q2 3 4 0" fill="currentColor"/>
+ </g>
+ <g fill="currentColor" stroke="none">
+  <path d="M170 2q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7M44 18q1 5 5 6-4 1-5 6-1-5-5-6 4-1 5-6M294 15q1 6 5 7-4 1-5 7-1-6-5-7 4-1 5-7"/>
+  <circle cx="19" cy="37" r="1.4"/><circle cx="81" cy="9" r="1.3"/><circle cx="126" cy="18" r="1.4"/><circle cx="209" cy="14" r="1.3"/><circle cx="315" cy="37" r="1.3"/>
+ </g>
+</svg>
+
+      <h3>Merry Christmas</h3>
+      <p class="dear">亲爱的 Olivia 兔兔，</p>
+      <p>今年，把我们的纽约送给你。</p>
+      <p>想跟你睡到自然醒，再出门吃一顿 brunch。草莓留给你，喝不完的咖啡留给我。</p>
+      <p>我们在中央公园踩出两行脚印，去 SoHo 逛到天黑。我一只手拎袋子，另一只手留着牵你。</p>
+      <p>去吃火锅的路上，你要是困了就靠着我睡。坐过站也没关系，我陪你坐回来。</p><p>还想把靠窗的座位留给你。一起去挪威追极光，去乌尤尼踩云朵，在火山边许同一个愿望。</p>
+      <p>兔兔不要做噩梦！今晚抱紧你的小兔子，梦里我在树下等你。</p>
+      <p class="greeting">圣诞快乐，Olivia 兔兔。<br>2027 一切顺利，想要的都会有，<br>睡觉的梦都是甜甜的～</p>
+      <div class="signature">With love, Ao ♡</div>
+    </dialog>
+    <dialog id="songOptions" aria-labelledby="songTitle">
+      <button class="dismiss" type="button" aria-label="关闭音乐选项">×</button>
+      <div class="record" aria-hidden="true"></div>
+      <h3 id="songTitle">All I Want for Christmas Is You</h3>
+      <div class="artist">Mariah Carey</div>
+      <a id="single" href="https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn" target="_blank" rel="noopener noreferrer">在 Spotify 打开单曲 ↗</a>
+      <p>歌曲在 Spotify 单独播放，能否听完整首取决于你的账号。</p>
+      <button id="privacy">隐私说明</button>
+    </dialog>
+    <dialog id="terms">
+      <button class="dismiss" type="button" aria-label="关闭说明">×</button>
+      <h3>关于这份圣诞礼物</h3>
+      <p>这是一份私人节日问候，供个人欣赏。请勿将作品用于商业用途。网站无需注册，没有广告或访客分析，不读取你的 Spotify 账号、歌单或播放记录。</p>
+      <p>为了送达网页和保护服务，托管方 GitHub Pages 可能处理 IP 地址、访问时间、请求路径和浏览器信息。网页本身不设置追踪 Cookie。旅行邮戳只保存在这台设备的浏览器中。</p>
+      <p>只有点击单曲链接才会打开 Spotify。Spotify 可能通过 Cookie 识别登录状态、记录访问或播放活动。另选音频制作有声网页时，选择的文件只在本机读取，保存在下载的 HTML 内，不会上传。请使用你有权使用的音频。</p>
+      <p><a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Spotify 隐私政策</a> · <a href="https://www.spotify.com/legal/end-user-agreement/" target="_blank" rel="noopener noreferrer">Spotify 使用条款</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 隐私政策</a></p>
+    </dialog>
+    <script>(() => {
+  const $ = id => document.getElementById(id)
+  const body = document.body
+  let ready = false
+  $('read').onclick = () => $('postcard').showModal()
+  $('close').onclick = () => $('postcard').close()
+  $('privacy').onclick = () => $('terms').showModal()
+  $('terms').querySelector('button').onclick = () => $('terms').close()
+    const deck=$('deck'),file=$('file'),choose=$('pick'),save=$('save')
+  const notice=$('trackInfo'),toggle=$('toggle'),compact=$('compact')
+  const edit=new URLSearchParams(location.search).has('edit')
+  const soundtrack="score-1253305a5178.mp3"
+  let player=null,selected=null,stopped=false,started=false
+  $('music').hidden=!edit
+  body.classList.toggle('edit',edit)
+  toggle.onclick=()=>$('songOptions').showModal()
+  $('songOptions').querySelector('.dismiss').onclick=()=>$('songOptions').close()
+  function label(s,state){
+    compact.dataset.state=state
+    if(!compact.querySelector('.sound-label'))compact.innerHTML='<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="sound-label"></span>'
+    compact.lastChild.textContent=s
+  }
+  function reflect(){
+    compact.hidden=!player
+    toggle.hidden=!!player
+    if(!player)return
+    compact.title=selected ? selected.name : 'Mariah Carey · All I Want for Christmas Is You'
+    if (!started && !selected) {
+      label(stopped?'音乐关':'音乐开',stopped?'off':'ready')
+      compact.setAttribute('aria-label',stopped?'开启旅程时播放音乐':'开启旅程时保持静音')
+      return
+    }
+    if (player.error) {
+      label('重试音乐','off')
+      compact.setAttribute('aria-label','重新加载音乐')
+      return
+    }
+    label(player.paused?'播放音乐':'音乐',player.paused?'off':'on')
+    compact.setAttribute('aria-label',player.paused?'播放音乐':'暂停音乐')
+  }
+  function clearPlayer(){
+    if(player){
+      player.onpause=player.onplaying=player.onerror=player.onloadedmetadata=null
+      player.pause()
+      if(player.src.startsWith('blob:')) URL.revokeObjectURL(player.src)
+      player.removeAttribute('src')
+      player.load()
+    }
+    player=null
+    selected=null
+    stopped=false
+    deck.replaceChildren()
+    choose.textContent='添加整首音频'
+    save.hidden=notice.hidden=$('reset').hidden=true
+    reflect()
+  }
+  function setDefault(){
+    clearPlayer()
+    if(!soundtrack)return
+    compact.onclick=pauseOrResume
+    const el=player=new Audio()
+    el.id='score'
+    el.preload='auto'
+    el.loop=true
+    el.src=soundtrack
+    el.onplaying=el.onpause=reflect
+    el.onerror=()=>{if(el===player)reflect()}
+    el.onended=()=>{if(el===player && !stopped && started)startMusic()}
+    deck.append(el)
+    reflect()
+  }
+  $('reset').onclick=setDefault
+  setDefault()
+  function startMusic() {
+    started=true
+    reflect()
+    if (!player || !player.paused || stopped) return
+    const current = player
+    if(current.error)current.load()
+    current.play().catch(() => {
+      if (player === current && started && !stopped && current.paused) {
+        if($('now')) $('now').textContent='点播放键继续听歌'
+        if ($('compact')) label('点此播放','off')
+      }
+    })
+  }
+  for (const id of ['start','airportOpen']) $(id)?.addEventListener('click',()=>{
+    if(!window.movieOnly)startMusic()
+  },true)
+  function resetMusic(){
+    // Leave the listener's music preference intact for the next departure.
+    started=false
+    if(!player)return
+    player.pause()
+    player.playbackRate=1
+    if(player.readyState)player.currentTime=0
+    reflect()
+  }
+  window.addEventListener('travelHome',resetMusic)
+  function pauseOrResume() {
+    if (!player) return
+    if (!started && !selected) {
+      stopped=!stopped
+      reflect()
+      return
+    }
+    stopped = !player.paused
+    if (stopped) player.pause()
+    else startMusic()
+  }
+  $('compact').onclick = pauseOrResume
+  choose.onclick = () => file.click()
+  file.onchange = () => {
+    const sound = file.files[0]
+    file.value=''
+    if (!sound) return
+    clearPlayer()
+    choose.textContent='重新选择'
+    $('reset').hidden=false
+    selected = sound
+    body.classList.add('no-music')
+    const el=player=document.createElement('audio')
+    const now=document.createElement('small')
+    now.id='now'
+    now.textContent='正在读取整首歌曲…'
+    el.id='score'
+    el.loop=true
+    el.preload='auto'
+    el.controls=true
+    el.src=URL.createObjectURL(sound)
+    const name=sound.name.replace(/\.[^.]*$/,'')
+    const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
+    el.onloadedmetadata=()=>{
+      if (el!==player || !Number.isFinite(el.duration)) return
+      now.textContent=fmt(el.duration)+'　·　'+name
+      save.hidden=false
+      notice.textContent=el.duration<60?'这份音频不足 1 分钟。想听整首，请选择完整文件。':'仅在本机播放，不上传。保存后可离线听完整首。'
+      notice.hidden=false
+    }
+    el.onerror=()=>{
+      if (el!==player) return
+      save.hidden=true
+      now.textContent='无法播放，请重选 MP3、M4A 或 WAV'
+      $('compact').textContent='重选歌曲'
+      $('compact').onclick=()=>file.click()
+    }
+    compact.onclick=pauseOrResume
+    el.onplaying=reflect
+    el.onpause=reflect
+    reflect()
+    deck.append(now,el)
+    if(body.dataset.mode!=='cover') startMusic()
+  }
+  function asData(blob) {
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader()
+      reader.onerror=()=>reject(reader.error)
+      reader.onload=()=>resolve(reader.result)
+      reader.readAsDataURL(blob)
+    })
+  }
+  async function readAsset(path, binary=false) {
+    const response=await fetch(path,{mode:'same-origin'})
+    if(!response.ok) throw new Error(String(response.status))
+    return binary ? asData(await response.blob()) : response.text()
+  }
+  save.onclick=async()=>{
+    if(!selected || save.disabled) return
+    const chosen=selected
+    save.disabled=true
+    notice.hidden=false
+    notice.textContent='正在本机打包完整音频和 3D 场景…'
+    try {
+      const [base, code, cover, song] = await Promise.all([
+        readAsset('offline.txt'),readAsset('snow-TVZTLLKB.js'),readAsset('cover.jpg',true),asData(chosen)
+      ])
+      if (chosen!==selected) return
+      const bytes=song.slice(song.indexOf(',')+1)
+      const contentType=/^audio\/[a-z0-9.+-]+$/i.test(chosen.type) ? chosen.type : (/\.m4a$/i.test(chosen.name)?'audio/mp4':/\.wav$/i.test(chosen.name)?'audio/wav':'audio/mpeg')
+      const html=base.replace('___SONG___',()=> 'data:'+contentType+';base64,'+bytes)
+        .replace('___COVER___',()=>cover)
+        .replace('___WORLD___',()=>code.replace(/<\/script/gi,'<\\/script'))
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=UTF-8'}))
+      a.download='Olivia-Christmas.html'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+      notice.textContent='请用浏览器打开下载的 HTML，点「开启旅程」听整首。'
+    } catch(e) {
+      notice.textContent='打包失败，请检查网络后重试。'
+    } finally {save.disabled=false}
+  }
+
+  // Both silent main films follow the same score. The bedtime short lets it
+  // continue and returns to the film that was playing before the short.
+  const movie=$('film'), extra=$('filmExtra'), other=$('filmWorld')
+  const reels={
+    journey:'纽约圣诞夜 · 3 分 55 秒',
+    world:'环球旅行 · 3 分 55 秒',
+    afterglow:'晚安，Olivia · 28 秒'
+  }
+  let mainFilm='journey'
+  function openMovie(reel){
+    const bonus=reel==='afterglow'
+    if(!bonus)mainFilm=reel
+    body.dataset.mode='film'
+    movie.hidden=false
+    movie.src=reel+'.mp4'
+    movie.dataset.reel=reel
+    movie.setAttribute('aria-label',reels[reel])
+    other.textContent=mainFilm==='journey'?'环球旅行':'纽约圣诞'
+    extra.textContent=bonus?'回到主片':'晚安彩蛋'
+    extra.classList.remove('highlight')
+    if(!bonus && player?.readyState)player.currentTime=0
+    if(player)player.playbackRate=1
+    startMusic()
+    movie.play().catch(()=>{ /* Native video controls stay available. */ })
+  }
+  $('watch').onclick=()=>openMovie(body.hasAttribute('data-world')?'world':'journey')
+  other.onclick=()=>openMovie(mainFilm==='journey'?'world':'journey')
+  extra.onclick=()=>openMovie(movie.dataset.reel==='afterglow'?mainFilm:'afterglow')
+  movie.addEventListener('ended',()=>{
+    if(movie.dataset.reel!=='afterglow') extra.classList.add('highlight')
+  })
+  function syncFilm(){
+    if(body.dataset.mode!=='film'||!player||stopped||movie.ended||movie.dataset.reel==='afterglow')return
+    if(player.readyState && !selected && Math.abs(player.currentTime-movie.currentTime)>.28)
+      player.currentTime=movie.currentTime
+  }
+  movie.addEventListener('playing',()=>{
+    syncFilm()
+    if(body.dataset.mode==='film')startMusic()
+  })
+  movie.addEventListener('timeupdate',()=>{
+    if(!movie.paused && movie.readyState>=3 && movie.duration-movie.currentTime>.4)syncFilm()
+  })
+  movie.addEventListener('seeked',syncFilm)
+  movie.addEventListener('ratechange',()=>{
+    if(body.dataset.mode==='film' && player) player.playbackRate=movie.playbackRate
+  })
+  movie.addEventListener('pause',()=>{
+    if(body.dataset.mode==='film' && movie.paused && !movie.ended)player?.pause()
+  })
+  movie.addEventListener('waiting',()=>{
+    if(body.dataset.mode==='film' && movie.currentTime>0)player?.pause()
+  })
+  $('return').onclick=()=>{
+    body.dataset.mode='cover'
+    movie.pause()
+    movie.hidden=true
+    movie.removeAttribute('src')
+    movie.load()
+    resetMusic()
+  }
+
+  function unlock(text) {
+    $('label').textContent = text
+    $('start').disabled = false
+  }
+  window.worldReady = () => {
+    ready = true
+    $('loading').hidden = true
+    unlock(body.hasAttribute('data-world')?'开启环球旅行':'开启旅程')
+  }
+  window.showMovie = (message) => {
+    window.movieOnly = true
+    ready = false
+    $('stage').hidden = true
+    $('loading').hidden = false
+    $('watch').hidden = true
+    $('start').onclick = () => openMovie(body.hasAttribute('data-world')?'world':'journey')
+    const airport = $('airportOpen')
+    if (airport) {
+      airport.disabled = false
+      airport.hidden = body.hasAttribute('data-world')
+      airport.onclick = () => openMovie('world')
+    }
+    $('explain').textContent = message
+    $('explain').hidden = false
+    body.classList.remove('starting','present','unwrap')
+    if (body.dataset.mode !== 'film') body.dataset.mode = 'cover'
+    unlock(body.hasAttribute('data-world')?'开启环球旅行':'开启旅程')
+  }
+  const fallback = () => window.showMovie('3D 暂时不可用，换个方式看雪吧。')
+  $('stage').addEventListener('webglcontextlost',fallback)
+  $('film').addEventListener('error', () => {
+    $('return').click()
+    $('explain').textContent = '影片加载失败，请检查网络后再试。'
+    $('explain').hidden = false
+  })
+  if (new URLSearchParams(location.search).has('film') || !window.WebGL2RenderingContext) {
+    window.showMovie('影片版 · 每段旅程 3 分 55 秒')
+  } else {
+    const app = document.createElement('script')
+    app.src = 'snow-TVZTLLKB.js'
+    app.onerror = fallback
+    app.onload = () => { if (!window.ready && !window.movieOnly) fallback() }
+    document.head.append(app)
+    window.setTimeout(() => {
+      if (!ready && !window.movieOnly) $('label').textContent = '正在布置圣诞树…'
+    }, 6000)
+    window.setTimeout(() => { if (!ready && !window.movieOnly) fallback() }, 45000)
+  }
+})()
+</script>
+  </body>
+</html>
